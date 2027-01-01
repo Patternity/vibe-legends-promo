@@ -154,7 +154,7 @@ ${beta ? `<script type="application/json" id="messages">${JSON.stringify(w).repl
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src ${api} blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${api} blob:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#170a21">
 <title>Vibe Legends · ${w.beta}</title>
 <link rel="icon" href="${up}../assets/hat.svg">
