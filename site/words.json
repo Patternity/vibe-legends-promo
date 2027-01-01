@@ -55,7 +55,11 @@
     "wake": "Wake them up",
     "ebiks": "Little Rusta and Cargo are Ebiks",
     "skip": "Skip to content",
-    "js": "Enable JavaScript to check your code."
+    "js": "Enable JavaScript to check your code.",
+    "playHere": "Play in the browser",
+    "playNote": "On a computer or a phone. No online games and no radio. Progress is kept in this browser, apart from the downloaded game. After reloading the page, start from here again.",
+    "playLoading": "Loading the game…",
+    "playAgain": "Open your invitation link and press Play in the browser."
   },
   "ru": {
     "tagline": "Плохой вайб не пройдёт",
@@ -113,6 +117,10 @@
     "wake": "Разбудить",
     "ebiks": "Маленькие Руста и Карго — ёбики",
     "skip": "К содержанию",
-    "js": "Чтобы проверить код, включи JavaScript."
+    "js": "Чтобы проверить код, включи JavaScript.",
+    "playHere": "Играть в браузере",
+    "playNote": "На компьютере или телефоне. Без игры по сети и радио. Прогресс хранится в этом браузере, отдельно от скачанной игры. Если перезагрузишь страницу, запусти игру отсюда снова.",
+    "playLoading": "Загружаем игру…",
+    "playAgain": "Открой свою ссылку-приглашение и нажми «Играть в браузере»."
   }
 }

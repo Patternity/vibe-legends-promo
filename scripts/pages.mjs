@@ -12,6 +12,8 @@ const allowed = new Set([
   'ru/index.html',
   'beta/index.html',
   'ru/beta/index.html',
+  'beta/play/index.html',
+  'ru/beta/play/index.html',
   ...tracked.filter((f) => f.length > 0).map((f) => f.slice(5)),
 ])
 for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {

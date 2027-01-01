@@ -82,6 +82,10 @@ for (const lang of ['en', 'ru'])
         <h3>${w.notes}</h3><p id="notes"></p>
         <details><summary>SHA-256</summary><code id="digest"></code></details>
         <button id="download" class="button">${icon('download')}${w.download} <span></span></button>
+        <div id="web" hidden>
+          <button id="play" class="button">${icon('play')}${w.playHere} <span></span></button>
+          <p>${w.playNote}</p>
+        </div>
         <button id="reset" class="plain">${w.another}</button>
       </div>
       <p id="breaks">${w.betaBreaks}</p>
@@ -140,4 +144,29 @@ ${beta ? `<script type="application/json" id="messages">${JSON.stringify(w).repl
 </body></html>`
     mkdirSync(out + path, { recursive: true })
     writeFileSync(out + path + 'index.html', html)
+    if (!beta) continue
+    // Nothing of the game is here, it comes from the Worker for a valid code only and takes
+    // the place of this page. That is why scripts inside of the page are allowed.
+    const player = `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src ${api} blob:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#170a21">
+<title>Vibe Legends · ${w.beta}</title>
+<link rel="icon" href="${up}../assets/hat.svg">
+<style>html,body{margin:0;height:100%;background:#170a21;color:#fff3dc;font:600 18px/1.5 system-ui,sans-serif}body{display:grid;place-content:center;justify-items:center;gap:20px;text-align:center}p{margin:0;padding:0 24px;max-width:30em}a{color:#170a21;background:#ffd22e;border-radius:12px;padding:12px 22px;text-decoration:none}[hidden]{display:none}</style>
+<script src="${up}../assets/${fingerprint('play.js')}" data-api="${api}"></script>
+</head>
+<body>
+<p id="status" role="status">${w.playLoading}</p>
+<a id="back" href="../" hidden>${w.beta}</a>
+<noscript>${w.js}</noscript>
+<script type="application/json" id="messages">${JSON.stringify(w).replaceAll('<', '\\u003c')}</script>
+</body></html>`
+    mkdirSync(out + path + 'play', { recursive: true })
+    writeFileSync(out + path + 'play/index.html', player)
   }

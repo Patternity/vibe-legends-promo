@@ -10,8 +10,11 @@ import {
   isVersion,
   maxBytes,
   objectKey,
+  webKey,
+  currentWeb,
   type Build,
   type Release,
+  type WebBuild,
 } from '../shared/model.ts'
 import type { Store } from './store.ts'
 
@@ -20,6 +23,7 @@ beta invites list | beta stats | beta revoke --id UUID
 beta upload --version X.Y.Z --platform windows|linux|macos --file PATH
 beta versions
 beta publish --version X.Y.Z [--platforms windows,linux] [--notes TEXT] [--notes-ru TEXT]
+beta web --version X.Y.Z [--file PATH]  (play in a browser, without a file return to an earlier one)
 beta rollback --version X.Y.Z
 beta prune --version X.Y.Z  (only an inactive KV copy)
 Local by default. Set BETA_MODE=production explicitly to use Cloudflare.`
@@ -33,12 +37,14 @@ async function hash(stream: AsyncIterable<Uint8Array>) {
   for await (const part of stream) h.update(part)
   return h.digest('hex')
 }
-async function verify(store: Store, build: Build, mirror = false) {
-  const { version, platform, sha256, object_key, bytes, asset_id } = build
+async function verify(store: Store, build: Build | WebBuild, mirror = false) {
+  const { version, sha256, object_key, bytes, asset_id } = build
   demand(
-    isPlatform(platform) &&
-      /^[a-f0-9]{64}$/.test(sha256) &&
-      object_key === objectKey(version, platform, sha256) &&
+    /^[a-f0-9]{64}$/.test(sha256) &&
+      object_key ===
+        ('platform' in build
+          ? isPlatform(build.platform) && objectKey(version, build.platform, sha256)
+          : webKey(version, sha256)) &&
       Number.isSafeInteger(bytes) &&
       bytes > 0 &&
       bytes <= maxBytes,
@@ -158,6 +164,7 @@ export async function run(store: Store, argv: string[], site: string) {
     upload: ['version', 'platform', 'file'],
     versions: [],
     publish: ['version', 'notes', 'notes-ru', 'platforms'],
+    web: ['version', 'file'],
     rollback: ['version'],
     prune: ['version'],
   }
@@ -233,11 +240,53 @@ export async function run(store: Store, argv: string[], site: string) {
   )
   demand(lease.length, 'Another delivery operation is running. Try later.')
   try {
+    if (cmd === 'web') return await web(store, v.version, v.file)
     if (cmd === 'prune') return await prune(store, v.version, owner)
     return await activate(store, v.version, owner, cmd === 'rollback', v)
   } finally {
     await store.query('DELETE FROM delivery_lease WHERE owner=?', owner)
   }
+}
+
+// One step: there are no platforms to wait for and no notes.
+async function web(store: Store, version: string, file?: string) {
+  const [known] = await store.query<WebBuild>('SELECT * FROM web_builds WHERE version=?', version)
+  let build = known
+  if (file) {
+    demand(!known, 'This version is immutable. Use a new version.')
+    const info = await stat(file)
+    demand(info.isFile() && info.size > 0 && info.size <= maxBytes, 'Expected a file up to 128 MiB')
+    const sha256 = await hash(createReadStream(file))
+    build = { version, object_key: webKey(version, sha256), bytes: info.size, sha256, asset_id: '' }
+    const f = await open(file)
+    const magic = Buffer.alloc(3)
+    try {
+      await f.read(magic)
+    } finally {
+      await f.close()
+    }
+    demand(magic.toString('hex') === '1f8b08', 'Expected gzip from web/testers.sh of the game')
+    await store.put(build.object_key, file)
+  }
+  demand(build, 'Unknown version. Specify --file.')
+  const asset_id = await verify(store, build, true)
+  if (known)
+    await store.query(
+      `UPDATE web_builds SET activated_at=max(unixepoch(),(SELECT max(activated_at)+1 FROM web_builds)) WHERE version=?`,
+      version,
+    )
+  else
+    await store.query(
+      `INSERT INTO web_builds(version,object_key,bytes,sha256,asset_id,activated_at)
+      VALUES(?,?,?,?,?,max(unixepoch(),COALESCE((SELECT max(activated_at)+1 FROM web_builds),0)))`,
+      version,
+      build.object_key,
+      build.bytes,
+      build.sha256,
+      asset_id,
+    )
+  const [now] = await store.query<WebBuild>(currentWeb)
+  return { web: now.version, bytes: now.bytes, sha256: now.sha256 }
 }
 
 async function prune(store: Store, version: string, owner: string) {

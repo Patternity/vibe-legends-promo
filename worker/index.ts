@@ -1,5 +1,6 @@
 import {
   codePattern,
+  currentWeb,
   partKey,
   partSize,
   files,
@@ -8,6 +9,7 @@ import {
   isVersion,
   type Build,
   type Release,
+  type WebBuild,
 } from '../shared/model.ts'
 
 export interface Env {
@@ -70,6 +72,23 @@ async function input(req: Request): Promise<Record<string, unknown> | null> {
   return null
 }
 
+async function content(env: Env, build: { sha256: string; bytes: number }) {
+  const read = (index: number) => env.BUILDS.get(partKey(build.sha256, index), 'stream')
+  const first = await read(0)
+  if (!first || build.bytes <= partSize) return first
+  // Stream one chunk at a time under backpressure. A short response is an error.
+  const stream = new FixedLengthStream(build.bytes)
+  const send = async () => {
+    for (let i = 0; i * partSize < build.bytes; i++) {
+      const part = i === 0 ? first : await read(i)
+      if (!part) throw Error('Missing part')
+      await part.pipeTo(stream.writable, { preventClose: (i + 1) * partSize < build.bytes })
+    }
+  }
+  void send().catch(() => stream.writable.abort().catch(() => {}))
+  return stream.readable
+}
+
 async function api(req: Request, env: Env, url: URL) {
   if (req.method === 'OPTIONS')
     return new Response(null, {
@@ -90,6 +109,7 @@ async function api(req: Request, env: Env, url: URL) {
     )
   }
   const link = url.pathname === '/v1/link'
+  const play = url.pathname === '/v1/play'
   const body = await input(req)
   if (
     !body ||
@@ -106,6 +126,19 @@ async function api(req: Request, env: Env, url: URL) {
     .bind(digest)
     .first<{ id: string }>()
   if (!who) return error(403, 'denied')
+  if (play) {
+    const web = await db.prepare(currentWeb).first<WebBuild>()
+    if (!web) return error(409, 'no_release')
+    const body = await content(env, web)
+    if (!body) return error(503, 'unavailable')
+    return new Response(body, {
+      headers: {
+        ...headers,
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': String(web.bytes),
+      },
+    })
+  }
   const release = await db
     .prepare(
       'SELECT version,published_at,notes,notes_ru FROM releases JOIN current_release USING(version)',
@@ -117,7 +150,12 @@ async function api(req: Request, env: Env, url: URL) {
       .prepare('SELECT platform,bytes,sha256 FROM builds WHERE version=? ORDER BY platform')
       .bind(release.version)
       .all()
-    return Response.json({ ...release, builds: results }, { headers })
+    // Apart from the builds: cached pages know only platforms to download.
+    const web = await db.prepare(currentWeb).first<WebBuild>()
+    return Response.json(
+      { ...release, builds: results, web: web && { version: web.version, bytes: web.bytes } },
+      { headers },
+    )
   }
   if (release.version !== body.version) return error(409, 'changed')
   const id = crypto.randomUUID()
@@ -170,23 +208,8 @@ async function file(req: Request, env: Env, url: URL) {
     .first<Build>()
   if (!build) return expired()
   if (!(await env.ATTEMPTS.limit({ key: 'file-' + id })).success) return error(429, 'slow_down')
-  const read = (index: number) => env.BUILDS.get(partKey(build.sha256, index), 'stream')
-  const first = await read(0)
-  if (!first) return error(503, 'unavailable')
-  let body = first
-  if (build.bytes > partSize) {
-    // Stream one chunk at a time under backpressure. A short response is an error.
-    const stream = new FixedLengthStream(build.bytes)
-    body = stream.readable
-    const send = async () => {
-      for (let i = 0; i * partSize < build.bytes; i++) {
-        const part = i === 0 ? first : await read(i)
-        if (!part) throw Error('Missing part')
-        await part.pipeTo(stream.writable, { preventClose: (i + 1) * partSize < build.bytes })
-      }
-    }
-    void send().catch(() => stream.writable.abort().catch(() => {}))
-  }
+  const body = await content(env, build)
+  if (!body) return error(503, 'unavailable')
   await env.DB.prepare('UPDATE grants SET started=1 WHERE id=? AND started=0').bind(id).run()
   return new Response(body, {
     headers: {
@@ -209,7 +232,7 @@ export default {
         return error(503, 'unavailable')
       }
     }
-    if (!['/v1/unlock', '/v1/link'].includes(url.pathname)) return error(404, 'missing')
+    if (!['/v1/unlock', '/v1/link', '/v1/play'].includes(url.pathname)) return error(404, 'missing')
     if (req.headers.get('Origin') !== env.SITE_ORIGIN) return error(403, 'origin')
     let res: Response
     try {

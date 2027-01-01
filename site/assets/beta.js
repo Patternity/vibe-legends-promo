@@ -101,6 +101,8 @@
           ...data.builds.map(({ platform: k }) => new Option(names[k], k, false, k === preferred)),
         )
         showFile()
+        $('#web').hidden = !data.web
+        if (data.web) $('#play span').textContent = '· ' + data.web.version
         form.hidden = true
         build.hidden = false
         status(w.ready)
@@ -116,6 +118,10 @@
         status(w.tryAgain)
         location.assign(data.url)
       })
+    // Nobody downloads a build for computers to a phone.
+    if (matchMedia('(pointer: coarse)').matches) $('#published').after($('#web'))
+    // After a # the code never leaves the browser, like in an invitation.
+    $('#play').onclick = () => location.assign('play/#' + secret)
     if (invitation) {
       if (invitation.length <= 64) code.value = invitation
       invitation = ''

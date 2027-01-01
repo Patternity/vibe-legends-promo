@@ -24,6 +24,10 @@ export interface Build {
 export function objectKey(version: string, platform: Platform, sha256: string) {
   return `builds/${version}/${sha256}/${files[platform]}`
 }
+// The game for browsers is one file, see web/testers.py of the game.
+export const webKey = (version: string, sha256: string) => `builds/${version}/${sha256}/web.gz`
+export const currentWeb = 'SELECT * FROM web_builds ORDER BY activated_at DESC,rowid DESC LIMIT 1'
+export type WebBuild = Omit<Build, 'platform'>
 export interface Release {
   version: string
   published_at: number | null
