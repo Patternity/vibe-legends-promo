@@ -21,6 +21,7 @@ beta upload --version X.Y.Z --platform windows|linux|macos --file PATH
 beta versions
 beta publish --version X.Y.Z [--platforms windows,linux] [--notes TEXT] [--notes-ru TEXT]
 beta rollback --version X.Y.Z
+beta prune --version X.Y.Z  (only an inactive KV copy)
 Local by default. Set BETA_MODE=production explicitly to use Cloudflare.`
 export class Usage extends Error {}
 const demand: (condition: unknown, message: string) => asserts condition = (condition, message) => {
@@ -110,6 +111,7 @@ async function upload(store: Store, version: string, platform?: string, file?: s
 async function activate(
   store: Store,
   version: string,
+  owner: string,
   rollback: boolean,
   v: Record<string, string | undefined>,
 ) {
@@ -134,11 +136,13 @@ async function activate(
   // Any parallel upload changes revision, including replacement on the same platform.
   const result = await store.query(
     `UPDATE releases SET activated_at=unixepoch(),published_at=COALESCE(published_at,unixepoch()),
-    notes=?,notes_ru=? WHERE version=? AND revision=? AND published_at IS ${rollback ? 'NOT ' : ''}NULL RETURNING version`,
+    notes=?,notes_ru=? WHERE version=? AND revision=? AND published_at IS ${rollback ? 'NOT ' : ''}NULL
+      AND EXISTS(SELECT 1 FROM delivery_lease WHERE owner=? AND expires>unixepoch()) RETURNING version`,
     rollback ? r.notes : en,
     rollback ? r.notes_ru : ru,
     version,
     r.revision,
+    owner,
   )
   demand(result.length, 'Draft changed during checks. Retry.')
   return { current: version, platforms: builds.map((b) => b.platform) }
@@ -155,6 +159,7 @@ export async function run(store: Store, argv: string[], site: string) {
     versions: [],
     publish: ['version', 'notes', 'notes-ru', 'platforms'],
     rollback: ['version'],
+    prune: ['version'],
   }
   demand(Object.hasOwn(allowed, cmd), help)
   if (cmd === 'invites') demand(args.shift() === 'list', help)
@@ -194,7 +199,7 @@ export async function run(store: Store, argv: string[], site: string) {
         digest,
         expiry,
       )
-      return { id, code, url: site + 'beta/#' + code }
+      return { id, code, url: site + 'beta/#' + code, url_ru: site + 'ru/beta/#' + code }
     }
     case 'invites':
       return store.query(`SELECT id,name,datetime(created_at,'unixepoch') created,datetime(expires_at,'unixepoch') expires,
@@ -219,5 +224,48 @@ export async function run(store: Store, argv: string[], site: string) {
   }
   demand(isVersion(v.version), 'Expected three version numbers X.Y.Z')
   if (cmd === 'upload') return upload(store, v.version, v.platform, v.file)
-  return activate(store, v.version, cmd === 'rollback', v)
+  const owner = randomUUID()
+  const lease = await store.query(
+    `INSERT INTO delivery_lease VALUES(1,?,unixepoch()+1800)
+    ON CONFLICT(id) DO UPDATE SET owner=excluded.owner,expires=excluded.expires
+    WHERE expires<=unixepoch() RETURNING owner`,
+    owner,
+  )
+  demand(lease.length, 'Another delivery operation is running. Try later.')
+  try {
+    if (cmd === 'prune') return await prune(store, v.version, owner)
+    return await activate(store, v.version, owner, cmd === 'rollback', v)
+  } finally {
+    await store.query('DELETE FROM delivery_lease WHERE owner=?', owner)
+  }
+}
+
+async function prune(store: Store, version: string, owner: string) {
+  const files = await store.query<Build>(
+    `SELECT b.* FROM builds b JOIN releases r USING(version)
+    WHERE b.version=? AND r.published_at IS NOT NULL AND b.version<>(SELECT version FROM current_release)`,
+    version,
+  )
+  demand(files.length, 'Only inactive published versions can be pruned')
+  // Verify that rollback has a complete source before dropping any cached data.
+  for (const file of files) await verify(store, file)
+  const protectedHashes = await store.query<{ sha256: string }>(
+    'SELECT sha256 FROM builds JOIN current_release USING(version)',
+  )
+  const seen = new Set(protectedHashes.map((x) => x.sha256))
+  let parts = 0
+  for (const file of files) {
+    if (seen.has(file.sha256)) continue
+    seen.add(file.sha256)
+    for (let i = 0; i * partSize < file.bytes; i++) {
+      const lease = await store.query(
+        'SELECT id FROM delivery_lease WHERE owner=? AND expires>unixepoch()+180',
+        owner,
+      )
+      demand(lease.length, 'Delivery lease expiring. Retry pruning.')
+      await store.remove(partKey(file.sha256, i))
+      parts++
+    }
+  }
+  return { version, evicted_parts: parts }
 }

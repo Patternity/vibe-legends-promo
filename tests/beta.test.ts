@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { readdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
@@ -24,12 +24,14 @@ test('D1 + KV, from a private invite through rollback and revocation', async (t)
     await rm(dir, { recursive: true, force: true })
   })
   const env = proxy.env
-  const migration = await readFile('worker/migrations/0001_beta.sql', 'utf8')
-  const statements = migration
-    .replace(/^--.*$/gm, '')
-    .trim()
-    .split(/;\s*\n(?=CREATE)/)
-  await env.DB.batch(statements.map((s) => env.DB.prepare(s)))
+  for (const filename of (await readdir('worker/migrations')).filter((f) => f.endsWith('.sql')).sort()) {
+    const migration = await readFile('worker/migrations/' + filename, 'utf8')
+    const statements = migration
+      .replace(/^--.*$/gm, '')
+      .trim()
+      .split(/;\s*\n(?=CREATE)/)
+    await env.DB.batch(statements.map((s) => env.DB.prepare(s)))
+  }
   const store = await local()
   t.after(() => store.close())
   const cli = (...args: string[]) =>
@@ -87,6 +89,8 @@ test('D1 + KV, from a private invite through rollback and revocation', async (t)
   const { url } = (await (await link()).json()) as any
   assert.ok(!url.includes(code))
   assert.equal((await get(url + 'x')).status, 403)
+  const forged = url.slice(0, -1) + (url.endsWith('0') ? '1' : '0')
+  assert.equal((await get(forged)).status, 403)
   assert.equal((await get(url.replace(/\.\d{10}\./, '.1000000000.'))).status, 403)
   assert.equal((await cli('stats'))[0].downloads_started, 0)
   for (let i = 0; i < 2; i++) assert.deepEqual(Buffer.from(await (await get(url)).arrayBuffer()), old)
@@ -99,10 +103,31 @@ test('D1 + KV, from a private invite through rollback and revocation', async (t)
   await assert.rejects(publish('0.3.1'), /mismatch/)
   assert.equal(((await (await unlock()).json()) as any).version, '0.3.0')
   await upload('0.3.1')
+  const [draft] = await store.query<{ object_key: string }>(
+    "SELECT object_key FROM builds WHERE version='0.3.1'",
+  )
+  const archived = join(dir, 'archive', draft.object_key)
+  const changed = await readFile(archived)
+  changed[changed.length - 1] ^= 1
+  await writeFile(archived, changed)
+  await assert.rejects(publish('0.3.1'), /mismatch/)
+  await upload('0.3.1')
+  const mirror = store.mirror
+  store.mirror = async () => Buffer.from('bad mirror')
+  await assert.rejects(publish('0.3.1'), /KV verification/)
+  store.mirror = mirror
+  assert.equal(((await (await unlock()).json()) as any).version, '0.3.0')
   await publish('0.3.1')
   assert.equal((await get(url)).status, 403)
   assert.equal((await link()).status, 409)
+  await assert.rejects(cli('prune', '--version', '0.3.1'), /inactive/)
+  assert.equal((await cli('prune', '--version', '0.3.0')).evicted_parts, 1)
+  await store.query("INSERT INTO delivery_lease VALUES(1,'other',unixepoch()+60)")
+  await assert.rejects(cli('rollback', '--version', '0.3.0'), /Another delivery/)
+  await store.query('DELETE FROM delivery_lease')
   await cli('rollback', '--version', '0.3.0')
+  const rolled = (await (await link()).json()) as { url: string }
+  assert.deepEqual(Buffer.from(await (await get(rolled.url)).arrayBuffer()), old)
   assert.equal(((await (await unlock()).json()) as any).version, '0.3.0')
   await store.query('UPDATE testers SET expires_at=1')
   assert.equal((await unlock()).status, 403)

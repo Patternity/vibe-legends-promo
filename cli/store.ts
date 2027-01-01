@@ -12,6 +12,7 @@ export interface Store {
   put(key: string, file: string): Promise<void>
   get(key: string): Promise<{ size: number; asset_id: string; sha: string; body: Buffer }>
   mirror(key: string, part: Buffer): Promise<Buffer>
+  remove(key: string): Promise<void>
   close(): Promise<void>
 }
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -47,6 +48,7 @@ export async function local(): Promise<Store> {
       await BUILDS.put(key, part)
       return Buffer.from((await BUILDS.get(key, 'arrayBuffer'))!)
     },
+    remove: (key) => BUILDS.delete(key),
     close: proxy.dispose,
   }
 }
@@ -95,6 +97,9 @@ export function remote(): Store {
       const result = (await (await cf(path, 'PUT', part)).json()) as { success: boolean }
       if (!result.success) throw Error('KV write failed')
       return Buffer.from(await (await cf(path, 'GET')).arrayBuffer())
+    },
+    async remove(key) {
+      await cf('storage/kv/namespaces/' + kv + '/values/' + key, 'DELETE')
     },
     async close() {},
   }
