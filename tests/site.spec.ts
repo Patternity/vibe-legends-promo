@@ -78,6 +78,7 @@ test('real Worker and CLI, fragment invitation, multi-part download, manual unlo
     if (req.url().includes(code)) leaked = true
   })
   await page.goto('beta/#' + code)
+  await expect(page.locator('#breaks')).toBeVisible()
   await expect(page.locator('#version')).toHaveText('Vibe Legends 0.3.1')
   expect(new URL(page.url()).hash).toBe('')
   const saved = page.waitForEvent('download', { timeout: 15000 })

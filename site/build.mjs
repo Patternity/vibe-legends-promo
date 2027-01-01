@@ -84,6 +84,7 @@ for (const lang of ['en', 'ru'])
         <button id="download" class="button">${icon('download')}${w.download} <span></span></button>
         <button id="reset" class="plain">${w.another}</button>
       </div>
+      <p id="breaks">${w.betaBreaks}</p>
       <p id="status" role="status" aria-live="polite"></p>
       <noscript>${w.js}</noscript>
     </div>
