@@ -1,0 +1,38 @@
+{
+  "name": "vibe-legends-promo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "bin": {
+    "beta": "./cli/beta"
+  },
+  "scripts": {
+    "beta": "tsx cli/index.ts",
+    "build": "node site/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "db:local": "wrangler d1 migrations apply vibe-legends --local --config worker/wrangler.jsonc",
+    "check": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "dry-run": "wrangler deploy --dry-run --config worker/wrangler.jsonc",
+    "cloud:init": "node scripts/cloudflare.mjs init",
+    "cloud:deploy": "node scripts/cloudflare.mjs deploy",
+    "pages": "npm run build && node scripts/pages.mjs"
+  },
+  "dependencies": {
+    "tsx": "^4.23.18"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "8.23.4"
+  }
+}

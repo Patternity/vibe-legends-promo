@@ -1,0 +1,18 @@
+{
+  "name": "vibe-legends-beta",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled":false},
+  "vars": {"SITE_ORIGIN":"http://127.0.0.1:4173"},
+  "d1_databases": [{
+    "binding":"DB", "database_name":"vibe-legends",
+    "database_id":"00000000-0000-0000-0000-000000000001"
+  }],
+  "kv_namespaces": [{"binding":"BUILDS","id":"00000000000000000000000000000001"}],
+  "ratelimits": [{
+    "name": "ATTEMPTS", "namespace_id":"719053",
+    "simple":{"limit":12,"period":60}
+  }]
+}

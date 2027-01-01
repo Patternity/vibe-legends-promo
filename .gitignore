@@ -1,0 +1,16 @@
+node_modules/
+*.log
+.env*
+!.env.example
+.dev.vars*
+.wrangler/
+wrangler.production.json
+dist/
+test-results/
+playwright-report/
+*.zip
+*.tar*
+*.dmg
+*.exe
+*.bin
+builds/

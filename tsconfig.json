@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "target": "ES2023",
+    "module": "NodeNext",
+    "skipLibCheck": true,
+    "types": ["node", "@cloudflare/workers-types"],
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["cli", "worker", "shared", "tests", "playwright.config.ts"]
+}

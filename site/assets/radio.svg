@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-47.5 -85.3 95.0 123.3">
+<g >
+<g>
+<polyline points="24.00,-28.00 41.92,-63.76" fill="none" stroke-width="8.40" stroke-linecap="round" stroke-linejoin="round" stroke="#170a21"/>
+<polyline points="24.00,-28.00 41.92,-63.76" fill="none" stroke-width="2.40" stroke="#9ea3b8"/>
+<ellipse cx="42.37" cy="-64.65" rx="3.60" ry="3.60" fill="#f2383d"/>
+<polyline points="-22.00,-28.00 -22.00,-38.00" fill="none" stroke-width="9.00" stroke-linecap="round" stroke-linejoin="round" stroke="#170a21"/>
+<polyline points="-22.00,-28.00 -22.00,-38.00" fill="none" stroke-width="3.00" stroke-linecap="round" stroke-linejoin="round" stroke="#3d211f"/>
+<polyline points="10.00,-28.00 10.00,-38.00" fill="none" stroke-width="9.00" stroke-linecap="round" stroke-linejoin="round" stroke="#170a21"/>
+<polyline points="10.00,-28.00 10.00,-38.00" fill="none" stroke-width="3.00" stroke-linecap="round" stroke-linejoin="round" stroke="#3d211f"/>
+<polyline points="-22.00,-38.00 10.00,-38.00" fill="none" stroke-width="10.00" stroke-linecap="round" stroke-linejoin="round" stroke="#170a21"/>
+<polyline points="-22.00,-38.00 10.00,-38.00" fill="none" stroke-width="4.00" stroke-linecap="round" stroke-linejoin="round" stroke="#3d211f"/>
+<polygon points="-45.50,-31.50 45.50,-31.50 45.50,31.50 -45.50,31.50" fill="#170a21"/>
+<polygon points="-42.00,-28.00 42.00,-28.00 42.00,28.00 -42.00,28.00" fill="#9e5229"/>
+<polygon points="-42.00,-25.50 42.00,-25.50 42.00,-22.50 -42.00,-22.50" fill="#f2383d"/>
+<polygon points="-42.00,-22.50 42.00,-22.50 42.00,-19.50 -42.00,-19.50" fill="#ffd12e"/>
+<polygon points="-42.00,-19.50 42.00,-19.50 42.00,-16.50 -42.00,-16.50" fill="#33d15c"/>
+<ellipse cx="-19.00" cy="6.00" rx="19.50" ry="19.50" fill="#3d211f"/>
+<ellipse cx="-19.00" cy="6.00" rx="18.41" ry="18.41" fill="#dbad6b"/>
+<polygon points="-28.00,-4.80 -10.00,-4.80 -10.00,-3.20 -28.00,-3.20" fill="#3d211f" fill-opacity="0.60"/>
+<polygon points="-30.00,0.20 -8.00,0.20 -8.00,1.80 -30.00,1.80" fill="#3d211f" fill-opacity="0.60"/>
+<polygon points="-32.00,5.20 -6.00,5.20 -6.00,6.80 -32.00,6.80" fill="#3d211f" fill-opacity="0.60"/>
+<polygon points="-30.00,10.20 -8.00,10.20 -8.00,11.80 -30.00,11.80" fill="#3d211f" fill-opacity="0.60"/>
+<polygon points="-28.00,15.20 -10.00,15.20 -10.00,16.80 -28.00,16.80" fill="#3d211f" fill-opacity="0.60"/>
+<ellipse cx="-19.00" cy="6.00" rx="5.87" ry="5.87" fill="#3d211f"/>
+<polygon points="4.00,-13.00 38.00,-13.00 38.00,3.00 4.00,3.00" fill="#3d211f"/>
+<polygon points="6.00,-11.00 36.00,-11.00 36.00,1.00 6.00,1.00" fill="#ffdb73"/>
+<polygon points="8.40,-10.00 9.60,-10.00 9.60,-6.00 8.40,-6.00" fill="#3d211f"/>
+<polygon points="13.20,-10.00 14.40,-10.00 14.40,-6.00 13.20,-6.00" fill="#3d211f"/>
+<polygon points="18.00,-10.00 19.20,-10.00 19.20,-6.00 18.00,-6.00" fill="#3d211f"/>
+<polygon points="22.80,-10.00 24.00,-10.00 24.00,-6.00 22.80,-6.00" fill="#3d211f"/>
+<polygon points="27.60,-10.00 28.80,-10.00 28.80,-6.00 27.60,-6.00" fill="#3d211f"/>
+<polygon points="32.40,-10.00 33.60,-10.00 33.60,-6.00 32.40,-6.00" fill="#3d211f"/>
+<polygon points="26.93,-11.00 28.93,-11.00 28.93,1.00 26.93,1.00" fill="#f2383d"/>
+<ellipse cx="12.00" cy="15.00" rx="7.00" ry="7.00" fill="#170a21"/>
+<ellipse cx="12.00" cy="15.00" rx="5.00" ry="5.00" fill="#ffd12e"/>
+<ellipse cx="31.00" cy="15.00" rx="7.00" ry="7.00" fill="#170a21"/>
+<ellipse cx="31.00" cy="15.00" rx="5.00" ry="5.00" fill="#33d15c"/>
+<polygon points="-37.50,24.00 -18.50,24.00 -18.50,36.00 -37.50,36.00" fill="#170a21"/>
+<polygon points="-34.00,27.50 -22.00,27.50 -22.00,32.50 -34.00,32.50" fill="#3d211f"/>
+<polygon points="18.50,24.00 37.50,24.00 37.50,36.00 18.50,36.00" fill="#170a21"/>
+<polygon points="22.00,27.50 34.00,27.50 34.00,32.50 22.00,32.50" fill="#3d211f"/>
+<ellipse cx="-25.74" cy="-47.30" rx="4.00" ry="3.00" fill="#5ad153" fill-opacity="0.96"/>
+<polyline points="-22.54,-47.30 -22.54,-59.30" fill="none" stroke-width="2.00" stroke="#5ad153" stroke-opacity="0.96"/>
+<polyline points="-22.54,-59.30 -16.74,-56.30" fill="none" stroke-width="2.50" stroke="#5ad153" stroke-opacity="0.96"/>
+<ellipse cx="-7.37" cy="-59.30" rx="4.00" ry="3.00" fill="#d8d137" fill-opacity="0.63"/>
+<polyline points="-4.17,-59.30 -4.17,-71.30" fill="none" stroke-width="2.00" stroke="#d8d137" stroke-opacity="0.63"/>
+<polyline points="-4.17,-71.30 1.63,-68.30" fill="none" stroke-width="2.50" stroke="#d8d137" stroke-opacity="0.63"/>
+<ellipse cx="2.11" cy="-71.31" rx="4.00" ry="3.00" fill="#f5553a" fill-opacity="0.30"/>
+<polyline points="5.31,-71.31 5.31,-83.31" fill="none" stroke-width="2.00" stroke="#f5553a" stroke-opacity="0.30"/>
+<polyline points="5.31,-83.31 11.11,-80.31" fill="none" stroke-width="2.50" stroke="#f5553a" stroke-opacity="0.30"/>
+</g>
+</g>
+</svg>
