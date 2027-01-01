@@ -13,6 +13,21 @@ test('locales, animation, small screens and clips', async ({ page }) => {
   })
   for (const path of ['./', 'ru/', 'beta/', 'ru/beta/']) {
     await page.goto(path)
+    const lang = path.startsWith('ru/') ? 'ru' : 'en'
+    const image = new URL(`assets/og-${lang}.jpg`, 'https://patternity.dev/vibe-legends-promo/')
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', image.href)
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', image.href)
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      'content',
+      new URL(path, 'https://patternity.dev/vibe-legends-promo/').href,
+    )
+    const size = await page.evaluate(async (src) => {
+      const cover = new Image()
+      cover.src = src
+      await cover.decode()
+      return [cover.naturalWidth, cover.naturalHeight]
+    }, image.pathname)
+    expect(size).toEqual([1200, 630])
     await page.evaluate(() => document.fonts.ready)
     for (const width of [320, 375, 430, 768, 820, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 })

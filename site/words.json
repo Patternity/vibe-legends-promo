@@ -1,5 +1,7 @@
 {
   "en": {
+    "tagline": "Bad Vibes Must Chill",
+    "genre": "A psychedelic arcade shooter",
     "desc": "A psychedelic arcade shooter in development at Patternity. Meet Rusta and Cargo, watch the original game and unlock the closed beta.",
     "game": "The game",
     "crew": "Legends",
@@ -55,6 +57,8 @@
     "js": "Enable JavaScript to check your code."
   },
   "ru": {
+    "tagline": "Плохой вайб не пройдёт",
+    "genre": "Психоделический аркадный шутер",
     "desc": "Психоделический аркадный шутер от Patternity в разработке. Знакомьтесь с Рустой и Карго, смотрите кадры оригинальной игры и заходите в закрытую бету.",
     "game": "Об игре",
     "crew": "Легенды",

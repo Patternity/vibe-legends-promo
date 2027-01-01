@@ -89,7 +89,12 @@ for (const lang of ['en', 'ru'])
     </div>
     ${stage.replaceAll('ASSETS', a)}
   </section></div>`
-    const title = 'Vibe Legends' + (beta ? ' · ' + w.beta : ' · Bad Vibes Must Chill')
+    const title = 'Vibe Legends · ' + (beta ? w.beta : 'Bad Vibes Must Chill')
+    const description = beta ? w.betaIntro : w.desc
+    const cover = base + 'assets/og-' + lang + '.jpg'
+    const alt = ru
+      ? 'Vibe Legends. Руста и Карго с бластерами у колонок.'
+      : 'Vibe Legends. Rusta and Cargo with blasters in front of speakers.'
     const html = `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -99,11 +104,29 @@ for (const lang of ['en', 'ru'])
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ${api}; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#31134f">
 <title>${title}</title>
-<meta name="description" content="${beta ? w.betaIntro : w.desc}">
+<meta name="description" content="${description}">
 <link rel="canonical" href="${base + path}">
 <link rel="alternate" hreflang="en" href="${base}${beta ? 'beta/' : ''}">
 <link rel="alternate" hreflang="ru" href="${base}ru/${beta ? 'beta/' : ''}">
-${beta ? `<meta name="robots" content="noindex,nofollow"><script src="${a + fingerprint('beta.js')}" data-api="${api}"></script>` : `<meta property="og:title" content="${title}"><meta property="og:description" content="${w.desc}">`}
+<link rel="alternate" hreflang="x-default" href="${base}${beta ? 'beta/' : ''}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${base + path}">
+<meta property="og:site_name" content="Vibe Legends">
+<meta property="og:locale" content="${ru ? 'ru_RU' : 'en_US'}">
+<meta property="og:locale:alternate" content="${ru ? 'en_US' : 'ru_RU'}">
+<meta property="og:image" content="${cover}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${description}">
+<meta name="twitter:image" content="${cover}">
+<meta name="twitter:image:alt" content="${alt}">
+${beta ? `<meta name="robots" content="noindex,nofollow"><script src="${a + fingerprint('beta.js')}" data-api="${api}"></script>` : ''}
 <link rel="icon" href="${a}hat.svg">
 <link rel="stylesheet" href="${a + fingerprint('site.css')}">
 </head>
