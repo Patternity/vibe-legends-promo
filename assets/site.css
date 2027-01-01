@@ -559,6 +559,12 @@ footer .wrap {
   opacity: 0.68;
   cursor: progress;
 }
+#breaks {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 3px dashed var(--ink);
+  font-size: 15px;
+}
 #notes {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
