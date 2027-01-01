@@ -547,6 +547,10 @@ footer .wrap {
   width: 100%;
   margin-top: 22px;
 }
+#web p {
+  margin-top: 14px;
+  font-size: 14px;
+}
 .ticket details {
   margin-top: 10px;
   font-size: 14px;
